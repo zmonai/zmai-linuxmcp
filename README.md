@@ -23,8 +23,11 @@ sudo apt install ./dist/linuxmcp_0.1.0_amd64.deb
 sudo cat /etc/linuxmcp/token         # generated at install
 ```
 
-The service runs as the unprivileged `linuxmcp` user. Edit `/etc/linuxmcp/linuxmcp.env`
-(or a systemd drop-in setting `User=root`) to change listen address or privileges.
+The service runs as the unprivileged `linuxmcp` user and is enabled and started at install
+(`systemctl status linuxmcp`). `execute_command` accepts `"sudo": true` to run via `sudo -n`;
+only the commands allowlisted in `/etc/sudoers.d/linuxmcp` are permitted (systemctl, journalctl,
+apt-get, apt, dpkg, ufw by default; edit with `visudo -f`). Everything else is denied by sudo.
+Edit `/etc/linuxmcp/linuxmcp.env` to change the listen address.
 Commands run with the service account's permissions, so protect the token.
 
 Test an installed package (as root): `packaging/smoke-test.sh path/to/linuxmcp.deb`.

@@ -32,6 +32,7 @@ func toolList() []obj {
 				"executable":       str("Executable name on PATH or absolute path"),
 				"arguments":        obj{"type": "array", "items": obj{"type": "string"}, "description": "Arguments passed literally"},
 				"workingDirectory": str("Optional absolute working directory"),
+				"sudo":             obj{"type": "boolean", "description": "Run as root via 'sudo -n'. Only executables allowed in /etc/sudoers.d/linuxmcp succeed; others are denied by sudo."},
 				"timeoutMs":        num("Default 30000, max 300000"),
 				"maxOutputBytes":   num("Default 262144, max 1048576"),
 			}, "executable")},
@@ -62,11 +63,15 @@ func callTool(name string, args json.RawMessage) (any, error) {
 			Executable       string   `json:"executable"`
 			Arguments        []string `json:"arguments"`
 			WorkingDirectory string   `json:"workingDirectory"`
+			Sudo             bool     `json:"sudo"`
 			TimeoutMs        int      `json:"timeoutMs"`
 			MaxOutputBytes   int      `json:"maxOutputBytes"`
 		}
 		if err := json.Unmarshal(args, &a); err != nil || a.Executable == "" {
 			return nil, errors.New("executable is required")
+		}
+		if a.Sudo {
+			return runCommand("sudo", append([]string{"-n", "--", a.Executable}, a.Arguments...), a.WorkingDirectory, a.TimeoutMs, a.MaxOutputBytes), nil
 		}
 		return runCommand(a.Executable, a.Arguments, a.WorkingDirectory, a.TimeoutMs, a.MaxOutputBytes), nil
 	case "read_file":
@@ -169,7 +174,10 @@ func callTool(name string, args json.RawMessage) (any, error) {
 		default:
 			return nil, errors.New("unsupported action")
 		}
-		return runCommand("systemctl", []string{a.Action, "--no-pager", "--", a.Unit}, "", 60000, 262144), nil
+		if a.Action == "status" {
+			return runCommand("systemctl", []string{"status", "--no-pager", "--", a.Unit}, "", 60000, 262144), nil
+		}
+		return runCommand("sudo", []string{"-n", "--", "systemctl", a.Action, "--no-pager", "--", a.Unit}, "", 60000, 262144), nil
 	}
 	return nil, errors.New("unknown tool: " + name)
 }

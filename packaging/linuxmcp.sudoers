@@ -1,0 +1,5 @@
+# Commands the linuxmcp service account may run as root (execute_command with sudo=true,
+# and service_control start/stop/restart/enable/disable). Edit with: visudo -f /etc/sudoers.d/linuxmcp
+# Note: apt-get/apt/dpkg can install arbitrary code, so they are effectively full root.
+# Remove them (and any others) if you want a tighter policy.
+linuxmcp ALL=(root) NOPASSWD: /usr/bin/systemctl, /usr/bin/journalctl, /usr/bin/apt-get, /usr/bin/apt, /usr/bin/dpkg, /usr/sbin/ufw

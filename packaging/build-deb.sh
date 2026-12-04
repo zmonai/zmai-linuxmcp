@@ -18,9 +18,11 @@ else
 fi
 install -m 0644 packaging/linuxmcp.service "$STAGE/lib/systemd/system/linuxmcp.service"
 install -m 0644 packaging/linuxmcp.env "$STAGE/etc/linuxmcp/linuxmcp.env"
-echo /etc/linuxmcp/linuxmcp.env > "$STAGE/DEBIAN/conffiles"
+mkdir -p "$STAGE/etc/sudoers.d"
+install -m 0440 packaging/linuxmcp.sudoers "$STAGE/etc/sudoers.d/linuxmcp"
+printf '%s\n' /etc/linuxmcp/linuxmcp.env /etc/sudoers.d/linuxmcp > "$STAGE/DEBIAN/conffiles"
 install -m 0755 packaging/postinst packaging/prerm packaging/postrm "$STAGE/DEBIAN/"
-sed -i 's/\r$//' "$STAGE"/DEBIAN/* "$STAGE/lib/systemd/system/linuxmcp.service" "$STAGE/etc/linuxmcp/linuxmcp.env"
+sed -i 's/\r$//' "$STAGE"/DEBIAN/* "$STAGE/lib/systemd/system/linuxmcp.service" "$STAGE/etc/linuxmcp/linuxmcp.env" "$STAGE/etc/sudoers.d/linuxmcp"
 SIZE=$(du -sk "$STAGE/usr" "$STAGE/lib" "$STAGE/etc" | awk '{s+=$1} END {print s}')
 cat > "$STAGE/DEBIAN/control" <<EOF
 Package: linuxmcp
@@ -29,7 +31,7 @@ Section: admin
 Priority: optional
 Architecture: $ARCH
 Installed-Size: $SIZE
-Depends: systemd, adduser, procps
+Depends: systemd, adduser, procps, sudo
 Maintainer: zmonai <noreply@zmonai.com>
 Homepage: https://github.com/zmonai/zmai-linuxmcp
 Description: MCP server for remote Linux management

@@ -10,6 +10,11 @@ if [ "$1" = "configure" ]; then
     fi
     chown root:linuxmcp /etc/linuxmcp/token
     chmod 0640 /etc/linuxmcp/token
+    # Never leave an invalid sudoers file behind: it would break sudo system-wide.
+    if command -v visudo >/dev/null && ! visudo -cf /etc/sudoers.d/linuxmcp >/dev/null 2>&1; then
+        echo "linuxmcp: invalid /etc/sudoers.d/linuxmcp, disabling it" >&2
+        mv /etc/sudoers.d/linuxmcp /etc/linuxmcp/sudoers.invalid
+    fi
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         systemctl enable linuxmcp.service || true
