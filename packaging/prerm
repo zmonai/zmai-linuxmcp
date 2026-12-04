@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    case "$1" in
+    remove|purge)
+        systemctl stop linuxmcp.service || true
+        systemctl disable linuxmcp.service || true
+        ;;
+    esac
+fi
+exit 0

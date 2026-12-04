@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "$1" = "purge" ]; then
+    rm -f /etc/linuxmcp/token
+    rmdir /etc/linuxmcp 2>/dev/null || true
+    deluser --system linuxmcp 2>/dev/null || true
+fi
+exit 0

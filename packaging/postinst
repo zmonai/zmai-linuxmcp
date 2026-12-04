@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    getent group linuxmcp >/dev/null || addgroup --system linuxmcp
+    getent passwd linuxmcp >/dev/null || adduser --system --ingroup linuxmcp \
+        --home /var/lib/linuxmcp --no-create-home --shell /usr/sbin/nologin linuxmcp
+    if [ ! -s /etc/linuxmcp/token ]; then
+        umask 077
+        head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /etc/linuxmcp/token
+    fi
+    chown root:linuxmcp /etc/linuxmcp/token
+    chmod 0640 /etc/linuxmcp/token
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+        systemctl enable linuxmcp.service || true
+        systemctl restart linuxmcp.service || true
+    fi
+fi
+exit 0
