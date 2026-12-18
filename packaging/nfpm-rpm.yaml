@@ -1,0 +1,35 @@
+name: linuxmcp
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: admin
+maintainer: zmonai <noreply@zmonai.com>
+description: MCP server for remote Linux management over HTTP (bearer token) or stdio.
+homepage: https://github.com/zmonai/zmai-linuxmcp
+license: MIT
+depends:
+  - systemd
+  - sudo
+contents:
+  - src: "@STAGE@/linuxmcp"
+    dst: /usr/bin/linuxmcp
+    file_info:
+      mode: 0755
+  - src: "@STAGE@/linuxmcp.service"
+    dst: /usr/lib/systemd/system/linuxmcp.service
+    file_info:
+      mode: 0644
+  - src: "@STAGE@/linuxmcp.env"
+    dst: /etc/linuxmcp/linuxmcp.env
+    type: config|noreplace
+    file_info:
+      mode: 0644
+  - src: "@STAGE@/linuxmcp.sudoers"
+    dst: /etc/sudoers.d/linuxmcp
+    type: config|noreplace
+    file_info:
+      mode: 0440
+scripts:
+  postinstall: "@STAGE@/rpm-postinstall.sh"
+  preremove: "@STAGE@/rpm-preremove.sh"
+  postremove: "@STAGE@/rpm-postremove.sh"
